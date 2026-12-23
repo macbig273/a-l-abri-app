@@ -476,7 +476,7 @@ $("install").onclick = async () => {
   installer = null;
   $("install").hidden = true;
 };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { type: "module" }).catch((e) => console.warn(e));
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch((e) => console.warn(e));
 navigator.storage?.persist?.(); // demande au navigateur de ne pas effacer les quartiers chargés
 
 /** Prévision du lieu, redemandée si elle date ou si on s'est éloigné de plus de ~5 km. */

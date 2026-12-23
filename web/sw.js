@@ -1,6 +1,6 @@
 // Fait tourner l'app installée sans le site : l'app et le fond de carte déjà vu restent sur l'appareil.
 // Rues, relief et masques sont dans IndexedDB (store.js), pas ici.
-import { SHELL } from "./shell.js";
+importScripts("shell.js"); // définit SHELL
 
 const APP = "app-1", MAP = "map-1", MAP_LIMIT = 1500; // tuiles de fond gardées, les plus anciennes partent d'abord
 
