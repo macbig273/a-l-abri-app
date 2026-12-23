@@ -124,5 +124,16 @@
   "wait.short.3": "le temps de regarder le ciel d'un air méfiant.",
   "wait.late.1": "là, même l'escargot regarde sa montre. Ça travaille encore.",
   "wait.late.2": "plus long que prévu. Le soleil, lui, continue d'avancer.",
-  "wait.late.3": "bon, le café à l'italienne, tu avais le temps finalement."
+  "wait.late.3": "bon, le café à l'italienne, tu avais le temps finalement.",
+  "consent.title": "D'accord pour contacter ces services ?",
+  "consent.why": "L'app télécharge ses données chez eux, directement depuis ton appareil. Ils voient ton adresse IP et le secteur demandé. Rien n'est envoyé avant ton accord.",
+  "consent.map": " : fond de carte",
+  "consent.streets": " : rues et bâtiments",
+  "consent.terrain": " : relief, photo aérienne et recherche d'adresse",
+  "consent.mountains": " : montagnes au loin",
+  "consent.weather": " : météo",
+  "consent.yes": "Oui, d'accord",
+  "consent.no": "Non",
+  "consent.refused": "Pas de souci, rien n'est envoyé. Mais sans ces services, l'app n'a ni carte ni rues. Tu peux changer d'avis ici.",
+  "consent.withdraw": "Retirer mon accord pour les services externes"
 }

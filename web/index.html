@@ -15,6 +15,15 @@
 <body>
 <div id="map" data-i18n-aria-label="map.label"></div>
 <div id="dial" role="img" hidden><i></i><span></span></div>
+<dialog id="consent" aria-labelledby="consent-title">
+  <select data-consent="lang" data-i18n-aria-label="settings.language"></select>
+  <h2 id="consent-title" data-i18n="consent.title"></h2>
+  <p data-i18n="consent.why"></p>
+  <ul data-consent="services"></ul>
+  <p><a href="../LICENSES.md" data-i18n="map.sources"></a></p>
+  <p data-consent="refused" data-i18n="consent.refused" role="alert" hidden></p>
+  <div class="line"><button type="button" data-consent="no" data-i18n="consent.no"></button><button type="button" class="primary" data-consent="yes" data-i18n="consent.yes"></button></div>
+</dialog>
 <section id="waiting" data-i18n-aria-label="wait.title" hidden>
   <h2 data-i18n="wait.title"></h2>
   <p data-wait="step"></p>
@@ -87,6 +96,7 @@
       <select id="sun"><option value="0" data-i18n="settings.sunFace"></option><option value="0.7" data-i18n="settings.sunShade"></option><option value="-0.7" data-i18n="settings.sunSeek"></option></select></div>
     <div class="line"><label for="shade" data-i18n="settings.streets"></label><input id="shade" type="checkbox"></div>
     <button type="button" id="clear" data-i18n="settings.erase"></button>
+    <button type="button" id="withdraw" data-i18n="consent.withdraw"></button>
     <p class="fine" data-i18n="settings.privacy"></p>
   </details>
 

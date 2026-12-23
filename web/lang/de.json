@@ -124,5 +124,16 @@
   "wait.short.3": "so lange wie ein misstrauischer Blick zum Himmel.",
   "wait.late.1": "jetzt schaut sogar die Schnecke auf die Uhr. Es läuft aber noch.",
   "wait.late.2": "länger als gedacht. Die Sonne wandert derweil weiter.",
-  "wait.late.3": "na gut, für die Mokkakanne hätte es doch gereicht."
+  "wait.late.3": "na gut, für die Mokkakanne hätte es doch gereicht.",
+  "consent.title": "Dürfen diese Dienste kontaktiert werden?",
+  "consent.why": "Die App lädt ihre Daten direkt von deinem Gerät aus bei ihnen. Sie sehen deine IP-Adresse und das angefragte Gebiet. Vor deiner Zustimmung wird nichts gesendet.",
+  "consent.map": ": Kartenhintergrund",
+  "consent.streets": ": Strassen und Gebäude",
+  "consent.terrain": ": Relief, Luftbild und Adresssuche",
+  "consent.mountains": ": Berge in der Ferne",
+  "consent.weather": ": Wetter",
+  "consent.yes": "Ja, einverstanden",
+  "consent.no": "Nein",
+  "consent.refused": "Kein Problem, es wird nichts gesendet. Ohne diese Dienste hat die App aber weder Karte noch Strassen. Du kannst es dir hier anders überlegen.",
+  "consent.withdraw": "Zustimmung zu externen Diensten widerrufen"
 }

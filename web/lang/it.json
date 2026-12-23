@@ -124,5 +124,16 @@
   "wait.short.3": "il tempo di guardare il cielo con sospetto.",
   "wait.late.1": "ormai anche la lumaca guarda l'orologio. Sto ancora lavorando.",
   "wait.late.2": "più del previsto. Intanto il sole va avanti.",
-  "wait.late.3": "va bene, per la moka il tempo c'era."
+  "wait.late.3": "va bene, per la moka il tempo c'era.",
+  "consent.title": "Possiamo contattare questi servizi?",
+  "consent.why": "L'app scarica i dati da loro, direttamente dal tuo dispositivo. Vedono il tuo indirizzo IP e la zona richiesta. Prima del tuo consenso non viene inviato nulla.",
+  "consent.map": ": mappa di base",
+  "consent.streets": ": strade ed edifici",
+  "consent.terrain": ": rilievo, foto aerea e ricerca di indirizzi",
+  "consent.mountains": ": montagne lontane",
+  "consent.weather": ": meteo",
+  "consent.yes": "Sì, d'accordo",
+  "consent.no": "No",
+  "consent.refused": "Nessun problema, non viene inviato nulla. Senza questi servizi, però, l'app non ha né mappa né strade. Puoi cambiare idea qui.",
+  "consent.withdraw": "Revoca il consenso ai servizi esterni"
 }

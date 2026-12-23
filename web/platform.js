@@ -49,6 +49,7 @@ export function browserPlatform() {
       load: () => read("corrections") ?? read("corrections/sierre") ?? [],
       save: (list) => localStorage.setItem("corrections", JSON.stringify(list)),
     },
+    consent: { load: () => read("consent"), save: (v) => localStorage.setItem("consent", JSON.stringify(v)) },
     language: { load: () => read("language"), save: (v) => localStorage.setItem("language", JSON.stringify(v)) },
     view: { load: () => read("view"), save: (v) => localStorage.setItem("view", JSON.stringify(v)) },
   };

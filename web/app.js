@@ -2,6 +2,7 @@ import { createEngine, inSwitzerland } from "../engine/index.js";
 import { LANGUAGES, clock, language, loadLanguage, longDate, number, pickLanguage, shortDate, t } from "./i18n.js";
 import { browserPlatform, threads } from "./platform.js";
 import { createShadowLayer } from "./shadow-layer.js";
+import { askConsent } from "./consent.js";
 import { createWaiting } from "./waiting.js";
 import { CLEAR, fetchForecast, rainy } from "./weather.js";
 import * as maplibregl from "./vendor/maplibre-gl.mjs";
@@ -462,6 +463,8 @@ $("play").onclick = () => {
 };
 $("clear").onclick = async () => { await platform.clear(); status("settings.erased"); };
 
+$("withdraw").onclick = () => { platform.consent.save(null); location.reload(); };
+
 /* ---------- installation ---------- */
 let installer = null;
 const ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -502,10 +505,11 @@ async function setLanguage(next) {
 $("lang").replaceChildren(...Object.entries(LANGUAGES).map(([k, name]) => new Option(name, k)));
 $("lang").oninput = () => setLanguage($("lang").value).catch((e) => console.error(e));
 
-setNow();
 try {
   await loadLanguage(pickLanguage(platform.language.load()));
+  await askConsent($("consent"), platform.consent, platform.language.save); // rien d'externe avant cette ligne
   $("lang").value = language();
+  setNow();
   area = createEngine(platform);
   fix.list = platform.corrections.load();
   area.setCorrections(fix.list);

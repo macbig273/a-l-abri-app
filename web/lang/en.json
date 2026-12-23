@@ -124,5 +124,16 @@
   "wait.short.3": "as long as a suspicious look at the sky.",
   "wait.late.1": "even the snail is checking its watch. Still working on it.",
   "wait.late.2": "longer than expected. The sun keeps moving, though.",
-  "wait.late.3": "all right, you did have time for the moka pot."
+  "wait.late.3": "all right, you did have time for the moka pot.",
+  "consent.title": "OK to contact these services?",
+  "consent.why": "The app downloads its data from them, directly from your device. They see your IP address and the area requested. Nothing is sent before you agree.",
+  "consent.map": ": base map",
+  "consent.streets": ": streets and buildings",
+  "consent.terrain": ": terrain, aerial photo and address search",
+  "consent.mountains": ": distant mountains",
+  "consent.weather": ": weather",
+  "consent.yes": "Yes, that's fine",
+  "consent.no": "No",
+  "consent.refused": "No problem, nothing is sent. But without these services the app has no map and no streets. You can change your mind here.",
+  "consent.withdraw": "Withdraw my consent for external services"
 }

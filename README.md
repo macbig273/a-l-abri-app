@@ -40,7 +40,7 @@ Le premier trajet dans un quartier prend souvent de 15 secondes à une minute, p
 
 ## Vie privée
 
-Les itinéraires sont calculés sur l'appareil, sans compte ni suivi. La recherche d'adresse passe par swisstopo. La météo, le relief, les rues et le fond de carte sont demandés à leurs services pour le secteur affiché : ils voient donc à peu près quel quartier t'intéresse.
+Au premier lancement, l'app demande ton accord avant de contacter le moindre service externe. Il se retire dans les réglages. Les itinéraires sont calculés sur l'appareil, sans compte ni suivi. La recherche d'adresse passe par swisstopo. La météo, le relief, les rues et le fond de carte sont demandés à leurs services pour le secteur affiché : ils voient donc à peu près quel quartier t'intéresse.
 
 ## Lancer chez soi
 
