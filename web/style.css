@@ -12,7 +12,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
   border-radius: 14px 14px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
   box-shadow: 0 -2px 14px rgb(27 42 48 / .16);
 }
-.field { position: relative; display: grid; grid-template-columns: 4.2rem 1fr auto; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+.field { position: relative; display: grid; grid-template-columns: 4.2rem 1fr auto auto; align-items: center; gap: 2px; border-bottom: 1px solid var(--line); }
 label { color: var(--soft); font-size: .92rem; }
 input[type=text] { font: inherit; color: inherit; border: 0; padding: 11px 0; min-width: 0; background: none; text-overflow: ellipsis; }
 input[type=text]:focus { outline: none; }
@@ -35,10 +35,19 @@ button:hover { background: var(--wash); }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--soft); margin: 0; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
 .line { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; }
-.when output { font-weight: 600; font-variant-numeric: tabular-nums; margin-right: auto; }
+.line output { font-weight: 600; font-variant-numeric: tabular-nums; margin-right: auto; }
 input[type=range] { width: 100%; accent-color: var(--shelter); margin: 4px 0; height: 26px; }
 input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--shelter); }
 select { font: inherit; color: inherit; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.icon { width: 44px; min-height: 44px; padding: 10px; }
+.icon svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon[aria-pressed=true] { color: #fff; background: var(--shelter); }
+input[type=time] { font: inherit; font-weight: 600; color: inherit; padding: 7px 8px; min-height: 42px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+#when { min-height: 42px; margin: 8px 0 2px; }
+#mode { display: grid; grid-template-columns: repeat(3, 1fr); margin: 6px 0; padding: 3px; gap: 3px; border-radius: 9px; background: var(--wash); }
+#mode button { color: var(--ink); padding: 8px 4px; line-height: 1.2; }
+#mode button[aria-pressed=true] { background: var(--shelter); color: #fff; }
+#lab { margin: 12px 0; border: 1px dashed var(--line); border-radius: 8px; }
 #sky { margin: 2px 0 8px; color: var(--soft); font-size: .92rem; }
 summary { padding: 10px 0; cursor: pointer; border-top: 1px solid var(--line); }
 h2 { font-size: 1.1rem; margin: 4px 0 6px; }
@@ -46,7 +55,7 @@ h2 { font-size: 1.1rem; margin: 4px 0 6px; }
 .primary:hover { background: #185a65; }
 #fixes { list-style: none; margin: 0; padding: 0; font-size: .92rem; }
 #fixes li { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); }
-#fix-open { padding-left: 0; }
+details > button { display: block; padding-left: 0; text-align: left; }
 #dial { position: absolute; top: 12px; left: 12px; width: 64px; height: 64px; border-radius: 50%; background: rgb(255 255 255 / .92); box-shadow: 0 1px 6px rgb(27 42 48 / .25); display: grid; place-items: center; font-size: .85rem; font-variant-numeric: tabular-nums; pointer-events: none; }
 #dial i { position: absolute; inset: 0; transform: rotate(var(--az)); }
 #dial i::before { content: ""; position: absolute; top: 3px; left: 50%; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: var(--sun); }

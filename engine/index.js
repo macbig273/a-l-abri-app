@@ -162,8 +162,8 @@ export function createEngine({ source, compute = computeMasks, cache }) {
     /** Lieu de référence pour la position du soleil. */
     setCenter(ll) { center = ll; },
     sun: (ms) => sunPosition(ms, ...center),
-    /** weather : (ms) => { dni, rain, windSpeed, windDirection } */
-    async route({ from, to, departure, weather, prefs, onProgress }) {
+    /** weather : (ms) => { dni, rain, windSpeed, windDirection }. Donner departure ou arrival, en ms. */
+    async route({ from, to, departure, arrival, weather, prefs, onProgress }) {
       const a = toLV95(from), b = toLV95(to), span = Math.hypot(a[0] - b[0], a[1] - b[1]);
       if (span > MAX_TRIP) throw Object.assign(new Error("trajet trop long"), { code: "TOO_FAR" });
       center = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
@@ -173,7 +173,7 @@ export function createEngine({ source, compute = computeMasks, cache }) {
       if (s.distance > 300 || t.distance > 300) throw Object.assign(new Error("aucune rue proche"), { code: "NO_STREET" });
       // Point sans masque (loin du trajet) : supposé à découvert, sinon il paraîtrait idéal.
       const maskOf = (i) => { const m = masks.get(tileOf(i)); return m ? [m, net.slot[i]] : [OPEN_SKY, 0]; };
-      const r = createRouter(net, maskOf, conditionsFor(weather)).route(s.sample, t.sample, departure, prefs);
+      const r = createRouter(net, maskOf, conditionsFor(weather)).route(s.sample, t.sample, { departure, arrival }, prefs);
       if (r) for (const p of [r.direct, r.comfort]) for (const q of p.points) q.lonLat ??= lonLat(q.x, q.y);
       return r;
     },

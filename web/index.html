@@ -54,29 +54,37 @@
     <div class="field">
       <label for="from" data-i18n="place.from"></label>
       <input id="from" type="text" data-i18n-placeholder="place.hint" enterkeyhint="search">
-      <button type="button" id="locate" data-i18n="place.mine"></button>
+      <button type="button" class="icon" id="aim-from" aria-pressed="false" data-i18n-aria-label="place.aimFrom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
+      <button type="button" class="icon" id="locate" data-i18n-aria-label="place.mine"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
       <ul class="hits" hidden></ul>
     </div>
     <div class="field">
       <label for="to" data-i18n="place.to"></label>
       <input id="to" type="text" data-i18n-placeholder="place.hint" enterkeyhint="search">
-      <button type="button" id="swap" data-i18n="place.swap"></button>
+      <button type="button" class="icon" id="aim-to" aria-pressed="false" data-i18n-aria-label="place.aimTo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
+      <button type="button" class="icon" id="swap" data-i18n-aria-label="place.swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg></button>
       <ul class="hits" hidden></ul>
     </div>
   </form>
 
-  <div class="when">
-    <div class="line"><label for="hour" data-i18n="time.hour"></label><output id="clock"></output><button type="button" id="play" data-i18n="time.play"></button><button type="button" id="now" data-i18n="time.now"></button></div>
-    <input id="hour" type="range" min="300" max="1320" step="5">
-    <div class="line"><label for="day" data-i18n="time.date"></label><output id="date"></output></div>
-    <input id="day" type="range" min="1" max="365" step="1">
-    <p id="sky"></p>
-    <div class="line"><label for="shadows" data-i18n="shadows.label"></label><input id="shadows" type="checkbox" checked></div>
-    <p id="zoom-hint" class="fine" hidden data-i18n="shadows.zoom"></p>
+  <div class="line">
+    <select id="when" data-i18n-aria-label="time.when">
+      <option value="now" data-i18n="time.now"></option>
+      <option value="leave" data-i18n="time.leave"></option>
+      <option value="arrive" data-i18n="time.arrive"></option>
+    </select>
+    <input id="time" type="time" data-i18n-aria-label="time.hour" hidden>
   </div>
-
   <div class="line"><label for="slack" data-i18n="slack.label"></label><output id="slack-out"></output></div>
   <input id="slack" type="range" min="0" max="30" step="1" value="5">
+
+  <div id="mode" role="group" data-i18n-aria-label="mode.label">
+    <button type="button" value="auto"></button>
+    <button type="button" value="shade" data-i18n="mode.shade"></button>
+    <button type="button" value="rain" data-i18n="mode.rain"></button>
+  </div>
+  <p id="sky"></p>
+  <p id="zoom-hint" class="fine" hidden data-i18n="shadows.zoom"></p>
 
   <p id="status" role="status"></p>
   <section id="results" data-i18n-aria-label="route.title" hidden></section>
@@ -84,6 +92,18 @@
   <details>
     <summary data-i18n="settings.title"></summary>
     <div class="line"><label for="lang" data-i18n="settings.language"></label><select id="lang"></select></div>
+    <button type="button" id="fix-open" data-i18n="fix.open"></button>
+    <ul id="fixes"></ul>
+    <button type="button" id="clear" data-i18n="settings.erase"></button>
+    <button type="button" id="withdraw" data-i18n="consent.withdraw"></button>
+    <p class="fine" data-i18n="settings.privacy"></p>
+  </details>
+
+  <button type="button" id="install" data-i18n="install.button" hidden></button>
+  <fieldset id="lab" hidden>
+    <legend data-i18n="lab.title"></legend>
+    <div class="line"><label for="day" data-i18n="time.date"></label><button type="button" id="play" data-i18n="time.play"></button></div>
+    <input id="day" type="range" min="0" max="364" step="1" value="0">
     <div class="line"><label for="weather" data-i18n="settings.weather"></label>
       <select id="weather">
         <option value="live" data-i18n="settings.live"></option>
@@ -93,16 +113,9 @@
     <div class="line" id="wind-line" hidden><label for="wind" data-i18n="settings.wind"></label>
       <select id="wind"><option value="270" data-i18n="settings.west"></option><option value="0" data-i18n="settings.north"></option><option value="90" data-i18n="settings.east"></option><option value="180" data-i18n="settings.south"></option></select></div>
     <div class="line"><label for="sun" data-i18n="settings.sun"></label>
-      <select id="sun"><option value="0" data-i18n="settings.sunFace"></option><option value="0.7" data-i18n="settings.sunShade"></option><option value="-0.7" data-i18n="settings.sunSeek"></option></select></div>
+      <select id="sun"><option value="" data-i18n="settings.sunMode"></option><option value="0" data-i18n="settings.sunFace"></option><option value="0.7" data-i18n="settings.sunShade"></option><option value="-0.7" data-i18n="settings.sunSeek"></option></select></div>
     <div class="line"><label for="shade" data-i18n="settings.streets"></label><input id="shade" type="checkbox"></div>
-    <button type="button" id="clear" data-i18n="settings.erase"></button>
-    <button type="button" id="withdraw" data-i18n="consent.withdraw"></button>
-    <p class="fine" data-i18n="settings.privacy"></p>
-  </details>
-
-  <button type="button" id="install" data-i18n="install.button" hidden></button>
-  <button type="button" id="fix-open" data-i18n="fix.open"></button>
-  <ul id="fixes"></ul>
+  </fieldset>
   </div>
 </main>
 <script type="module" src="app.js"></script>

@@ -5,7 +5,7 @@ export async function fetchForecast([lon, lat]) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}`
     + `&minutely_15=${FIELDS}&wind_speed_unit=ms&forecast_days=4&timeformat=unixtime&models=meteoswiss_icon_seamless`;
   const r = await fetch(url);
-  if (!r.ok) throw new Error(`météo : ${r.status}`);
+  if (!r.ok) throw new Error(`Open-Meteo : ${r.status}`);
   const m = (await r.json()).minutely_15;
   const at = (ms) => {
     const i = Math.ceil((ms / 1000 - m.time[0]) / 900); // cumul ou moyenne des 15 min précédentes

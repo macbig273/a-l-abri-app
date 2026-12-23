@@ -112,31 +112,40 @@ export function createRouter(net, maskOf, at) {
         len += step;
       }
     }
-    return { length: len, minutes: len / speed / 60, exposed: sum, discomfort: total, points };
+    return { departure, length: len, minutes: len / speed / 60, exposed: sum, discomfort: total, points };
   }
 
-  /** Trajet direct, et trajet le moins gênant qui prend au plus prefs.extraMinutes de plus. */
-  function route(from, to, departure, prefs) {
-    const path = search(from, to, departure, prefs, 0);
+  /**
+   * Trajet direct, et trajet le moins gênant qui prend au plus prefs.extraMinutes de plus.
+   * Avec `arrival`, chaque trajet part juste à temps pour arriver à cette heure-là.
+   */
+  function route(from, to, { departure, arrival }, prefs) {
+    const leaving = (p) => (arrival == null ? departure : arrival - (p.length / (prefs.speed ?? 1.3)) * 1000);
+    const path = search(from, to, departure ?? arrival, prefs, 0); // sans confort, l'heure ne compte pas
     if (!path) return null;
-    const direct = describe(path, departure, prefs);
+    const direct = describe(path, leaving(path), prefs);
     const cap = direct.length + prefs.extraMinutes * 60 * (prefs.speed ?? 1.3) + 1;
     let comfort = direct;
+    let start = direct.departure;
     const attempt = (scale) => {
-      const p = search(from, to, departure, prefs, scale);
+      const p = search(from, to, start, prefs, scale);
       if (p.length > cap) return false;
-      const d = describe(p, departure, prefs);
+      const d = describe(p, leaving(p), prefs);
       if (d.discomfort < comfort.discomfort) comfort = d;
       return true;
     };
-    if (!attempt(EAGER)) {
+    const improve = () => {
+      if (attempt(EAGER)) return;
       // Trop long : on cherche le plus grand poids de confort qui tient dans le temps.
       let lo = 0, hi = EAGER;
       for (let i = 0; i < 8; i++) {
         const mid = (lo + hi) / 2;
         if (attempt(mid)) lo = mid; else hi = mid;
       }
-    }
+    };
+    improve();
+    // Arrivée fixe : un trajet plus long part plus tôt, sous un autre soleil. On cherche à nouveau depuis là.
+    if (comfort.departure !== start) { start = comfort.departure; improve(); }
     return { direct, comfort };
   }
   return { route };

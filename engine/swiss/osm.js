@@ -1,5 +1,6 @@
 // Rues et bâtiments OpenStreetMap, par carrés de 1 km (LV95), via Overpass.
 import { toLV95, toLonLat } from "../projection.js";
+import { memo } from "./memo.js";
 
 // Serveur de l'association OSM suisse d'abord, serveur mondial en secours.
 const SERVERS = ["https://overpass.osm.ch/api/interpreter", "https://overpass-api.de/api/interpreter"];
@@ -97,4 +98,25 @@ export async function fetchCells(ids, post) {
   const out = new Map(), sorted = [...ids].sort();
   for (let i = 0; i < sorted.length; i += 9) for (const [k, v] of await fetchSome(sorted.slice(i, i + 9), post)) out.set(k, v);
   return out;
+}
+
+/**
+ * Rues et bâtiments d'un carré, gardés sur l'appareil. Les demandes simultanées partent en une seule requête.
+ * io : { post, store } (voir source.js)
+ */
+export function createStreets(io, version) {
+  let queue = null;
+  return memo(async (id) => {
+    const saved = await io.store.get(`osm/${version}/${id}`);
+    if (saved) return saved;
+    queue ??= { ids: [], result: new Promise((ok) => setTimeout(ok, 50)).then(() => {
+      const { ids } = queue;
+      queue = null;
+      return fetchCells(ids, io.post);
+    }) };
+    queue.ids.push(id);
+    const data = (await queue.result).get(id);
+    await io.store.put(`osm/${version}/${id}`, data);
+    return data;
+  }, 60);
 }

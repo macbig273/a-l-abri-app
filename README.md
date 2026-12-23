@@ -4,6 +4,8 @@
 
 *A walking GPS for Switzerland that avoids sun in your eyes and rain. Interface in German, French, Italian and English.*
 
+> Codé en vibe coding, et bourré. Ça marche étonnamment bien, mais garde un œil sur la route.
+
 ## Essayer
 
 <a href="https://macbig273.github.io/a-l-abri-app/"><img src="docs/img/qr.png" width="200" alt="QR code vers https://macbig273.github.io/a-l-abri-app/"></a>
@@ -19,9 +21,10 @@ Pour l'installer comme une app :
 ## Ce que ça fait
 
 - **Deux itinéraires** : le plus direct et le plus confortable, avec les minutes de soleil de face et de pluie.
-- **Le bon moment** : chaque point du trajet est évalué à l'heure où tu y passes. Le soleil dans le dos ne compte pas.
+- **Le bon moment** : chaque point du trajet est évalué à l'heure où tu y passes. Le soleil de face pèse bien plus lourd que le soleil dans le dos.
 - **Temps en rab** : tu dis combien de minutes de marche en plus tu acceptes pour être mieux.
-- **Ombres sur la carte**, avec un curseur pour l'heure et la date.
+- **Ombre ou pluie** : l'app choisit selon la météo, ou tu décides. En mode ombre, les ombres s'affichent sur la carte.
+- **Départ ou arrivée** : partir maintenant, partir à une heure donnée, ou arriver à l'heure.
 - **Corrections** : un arbre coupé, un nouveau bâtiment ou un balcon se signalent sur la carte. Elles restent sur ton appareil.
 
 ## Comment ça marche
@@ -33,7 +36,7 @@ Le premier trajet dans un quartier prend souvent de 15 secondes à une minute, p
 ## Limites
 
 - Suisse uniquement, 6 km au maximum à vol d'oiseau.
-- C'est un prototype : les ombres n'ont pas encore été vérifiées sur place.
+- C'est un prototype vibe codé bourré : les ombres n'ont pas encore été vérifiées sur place. Ne le suis pas les yeux fermés.
 - Balcons et avant-toits sont mal connus, ce qui compte surtout pour la pluie.
 - Il faut du réseau pour un nouveau quartier, la recherche d'adresse et la météo.
 - Les rues viennent de serveurs bénévoles, parfois lents ou en panne.
