@@ -1,5 +1,7 @@
 # Sources, API et licences
 
+Le code de ce projet a sa propre licence : [LICENSE](LICENSE). Cette page liste tout le reste.
+
 Tout ce que l'app utilise, même gratuit. Aucune clé d'API. Conditions relues en décembre 2026, sauf mention « à relire ».
 
 ## API et données appelées par la page
@@ -39,4 +41,3 @@ La lecture des GeoTIFF, la projection suisse, la position du soleil et le routag
 - **Open-Meteo** : si l'app rapporte de l'argent (vente, publicité, abonnement), il faut leur offre payante ou une autre source météo.
 - **Overpass** : serveur bénévole, à ne pas charger avec beaucoup d'utilisateurs. Il faudra une autre source pour les rues.
 - **Attributions** : la carte affiche l'essentiel et renvoie ici. Le texte complet d'AWS Terrain Tiles reste à ajouter.
-- **Licence de l'app** : pas encore choisie.
