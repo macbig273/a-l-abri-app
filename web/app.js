@@ -1,5 +1,6 @@
 // Assemble l'app : heure, météo, calcul des trajets et réglages. Chaque partie de l'écran a son module.
 import { createEngine } from "../engine/index.js";
+import { createBuildingsLayer } from "./buildings-layer.js";
 import { askConsent } from "./consent.js";
 import { $, status, translateStatus } from "./dom.js";
 import { createFixes } from "./fixes.js";
@@ -15,10 +16,10 @@ import { createShadowLayer } from "./shadow-layer.js";
 import { createWaiting } from "./waiting.js";
 import { CLEAR, fetchForecast, rainy } from "./weather.js";
 
-const SHADOW_ZOOM = 14;
-const state = { forecast: null, when: "now", at: Date.now(), mode: "auto", shadows: null, run: 0 };
+const LAYER_ZOOM = 14;
+const state = { forecast: null, when: "now", at: Date.now(), mode: "auto", shadows: null, buildings: false, run: 0 };
 const platform = browserPlatform(), waiting = createWaiting($("waiting"));
-let area, view, places, fixes, routesView, shadows;
+let area, view, places, fixes, routesView, shadows, buildings;
 
 /* ---------- heure et météo ---------- */
 const HOUR = 36e5;
@@ -67,7 +68,7 @@ function showSky() {
   dial.querySelector("span").textContent = night ? t("sun.night") : `${Math.round(sun.elevation)}°`;
   dial.setAttribute("aria-label", night ? t("sun.set") : t("sun.direction", { deg: Math.round(sun.azimuth) }));
   shadows?.setTime(ms);
-  showShadows();
+  showLayers();
   for (const b of $("mode").children) b.setAttribute("aria-pressed", b.value === state.mode);
   $("mode").children[0].textContent = t(mode === "rain" ? "mode.autoRain" : "mode.autoShade");
   $("time").hidden = state.when === "now";
@@ -86,12 +87,15 @@ function showSky() {
 }
 /** Les ombres du soleil suivent le mode : inutiles contre la pluie, et la nuit elles noirciraient toute la carte.
     Le bouton sur la carte les masque pour mieux voir le trajet ; le calcul, lui, ne change pas. */
-function showShadows() {
+function showLayers() {
   const useful = sky().mode === "shade" && area.sun(moment()).elevation > 0, wanted = platform.shadows.load(), on = useful && wanted;
   $("shadows").hidden = !useful;
   $("shadows").setAttribute("aria-pressed", wanted);
-  $("zoom-hint").hidden = !on || !view || view.map.getZoom() >= SHADOW_ZOOM;
+  const solid = platform.buildings.load();
+  $("buildings").setAttribute("aria-pressed", solid);
+  $("zoom-hint").hidden = !(on || solid) || !view || view.map.getZoom() >= LAYER_ZOOM;
   if (shadows && on !== state.shadows) shadows.setVisible(state.shadows = on);
+  if (buildings && solid !== state.buildings) buildings.setVisible(state.buildings = solid);
 }
 
 /* ---------- itinéraires ---------- */
@@ -148,7 +152,9 @@ $("when").addEventListener("input", () => {
 });
 $("time").addEventListener("input", () => { stopPlay(); readTime(); later(); });
 $("mode").addEventListener("click", (ev) => { if (ev.target.value) { state.mode = ev.target.value; later(true); } });
-$("shadows").onclick = () => { platform.shadows.save(!platform.shadows.load()); showShadows(); };
+for (const id of ["shadows", "buildings"]) $(id).onclick = () => { platform[id].save(!platform[id].load()); showLayers(); };
+/** Sur téléphone, le panneau replié ne garde que le trajet choisi et laisse la place à la carte. */
+$("fold").onclick = () => $("fold").setAttribute("aria-expanded", !$("panel").classList.toggle("folded"));
 /** Les outils d'essai ont besoin d'une heure fixe. */
 const fixTime = () => { if (state.when === "now") state.when = $("when").value = "leave"; };
 $("day").addEventListener("input", () => { fixTime(); readTime(); later(); });
@@ -202,9 +208,10 @@ function createScreen(list) {
       routesView.draw();
       drawShade();
       fixes.draw();
-      shadows = createShadowLayer(view.map, area, 1, showShadows);
+      shadows = createShadowLayer(view.map, area, 1, showLayers);
       shadows.setTime(moment());
-      showShadows();
+      buildings = createBuildingsLayer(view, area, 1);
+      showLayers();
     },
     onMove(center) {
       if (!places.from) area.setCenter(center);
@@ -223,6 +230,7 @@ function createScreen(list) {
       platform.corrections.save(next);
       area.setCorrections(next);
       shadows?.reload();
+      buildings?.reload();
       refresh();
     },
   });

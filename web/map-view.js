@@ -41,8 +41,9 @@ export function createMapView({ area, lastView, onReady, onMove, onTap }) {
     map.addLayer({ id: "photo", type: "raster", source: "photo", layout: { visibility: "none" } });
     map.addSource("shadows", { type: "image", url: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==", coordinates: area.tileCorners(area.tileAt(start.center), 1) });
     map.addLayer({ id: "shadows", type: "raster", source: "shadows", paint: { "raster-fade-duration": 0, "raster-resampling": "nearest" } });
-    for (const id of ["shade", "other", "path", "fixes"]) map.addSource(id, { type: "geojson", data: EMPTY });
+    for (const id of ["buildings", "shade", "other", "path", "fixes"]) map.addSource(id, { type: "geojson", data: EMPTY });
     const line = { "line-cap": "round", "line-join": "round" };
+    map.addLayer({ id: "buildings", type: "fill-extrusion", source: "buildings", paint: { "fill-extrusion-color": "#d8cdbf", "fill-extrusion-height": ["get", "height"], "fill-extrusion-opacity": 0.8 } });
     map.addLayer({ id: "shade", type: "line", source: "shade", paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 14, 1.5, 18, 6], "line-opacity": 0.75 } });
     map.addLayer({ id: "other", type: "line", source: "other", layout: line, paint: { "line-color": "#77868c", "line-width": 4, "line-dasharray": [1, 1.8] } });
     map.addLayer({ id: "halo", type: "line", source: "path", layout: line, paint: { "line-color": "#fff", "line-width": 10 } });

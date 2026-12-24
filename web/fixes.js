@@ -44,6 +44,7 @@ export function createFixes({ view, area, list, onChange }) {
     $("fix-form").hidden = step !== "confirm";
     $("fix-main").textContent = t(step === "confirm" ? "fix.save" : "fix.circle");
     map.setLayoutProperty("photo", "visibility", step ? "visible" : "none");
+    map.setPaintProperty("buildings", "fill-extrusion-opacity", step ? 0 : 0.8); // ils cacheraient la photo
     map.dragPan[step === "draw" ? "disable" : "enable"]();
     map.getCanvasContainer().style.touchAction = step === "draw" ? "none" : "";
     map.getCanvas().style.cursor = step === "draw" ? "crosshair" : "";

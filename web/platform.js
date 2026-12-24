@@ -52,6 +52,7 @@ export function browserPlatform() {
     consent: { load: () => read("consent"), save: (v) => localStorage.setItem("consent", JSON.stringify(v)) },
     language: { load: () => read("language"), save: (v) => localStorage.setItem("language", JSON.stringify(v)) },
     shadows: { load: () => read("shadows") ?? true, save: (v) => localStorage.setItem("shadows", JSON.stringify(v)) },
+    buildings: { load: () => read("buildings") ?? false, save: (v) => localStorage.setItem("buildings", JSON.stringify(v)) },
     view: { load: () => read("view"), save: (v) => localStorage.setItem("view", JSON.stringify(v)) },
   };
 }

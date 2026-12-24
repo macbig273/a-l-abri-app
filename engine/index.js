@@ -2,6 +2,7 @@
 //   source { cells(ids), tile(id) }                 (données, voir swiss/source.js)
 //   compute(around, pts) -> Uint32Array | Promise   (worker, thread natif ou appel direct)
 //   cache { get(key), put(key, Uint32Array) }       (facultatif)
+import { polygons, roofHeight } from "./buildings.js";
 import { applyCorrection, eachCell, ringBox, tilesOf } from "./corrections.js";
 import { conditions, exposure } from "./exposure.js";
 import { buildGraph } from "./graph.js";
@@ -183,6 +184,23 @@ export function createEngine({ source, compute = computeMasks, cache }) {
       const [tx, ty] = xy(id), out = [];
       for (let j = -radius; j <= radius; j++) for (let i = -radius; i <= radius; i++) out.push(geometry(`${tx + i}_${ty + j}`));
       return Promise.all(out);
+    },
+    /** Bâtiments du carré de tuiles : [{ height, coordinates }], hauteur en mètres et polygone en longitude/latitude. */
+    async buildings(id, radius) {
+      const [tx, ty] = xy(id), box = [tx - radius, ty - radius, tx + radius + 1, ty + radius + 1].map((v) => v * TILE);
+      const [x0, y0, x1, y1] = box, ids = tilesOf([x0, y0, x1 - 1, y1 - 1]), cells = [], found = new Map();
+      for (let y = Math.floor(y0 / 1000); y * 1000 < y1; y++) for (let x = Math.floor(x0 / 1000); x * 1000 < x1; x++) cells.push(`${x}-${y}`);
+      const [streets, relief] = await Promise.all([source.cells(cells), Promise.all(ids.map(geometry))]);
+      const tiles = new Map(ids.map((t, k) => [t, relief[k]]));
+      const footprints = [...streets.flatMap((c) => c.buildings), ...corrections.filter((c) => c.kind === "building").map((c) => [[...c.ring, c.ring[0]]])];
+      for (const rings of footprints) for (const polygon of polygons(rings)) {
+        const [a, b, c, d] = ringBox(polygon[0]), x = (a + c) / 2, y = (b + d) / 2;
+        if (x < x0 || x >= x1 || y < y0 || y >= y1) continue;
+        const height = roofHeight(polygon[0], tiles);
+        // À cheval sur deux carrés, un bâtiment figure dans les deux : la clé évite le doublon.
+        if (height) found.set(polygon[0][0].join(), { height, coordinates: polygon.map((ring) => ring.map(toLonLat)) });
+      }
+      return [...found.values()];
     },
     /** Coins du carré de tuiles : nord-ouest, nord-est, sud-est, sud-ouest. */
     tileCorners(id, radius) {
