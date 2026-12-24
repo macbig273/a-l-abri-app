@@ -21,10 +21,7 @@ export function createPlaces({ view, onFirst, onChange }) {
     aim(on ? which : null);
     status(on ? (which === "from" ? "place.tapFrom" : "place.tapTo") : "");
   };
-  /** label : texte tel quel (adresse), ou { key } pour un texte à traduire. */
-  function setPlace(which, lonLat, label) {
-    if (!inSwitzerland(lonLat)) return status("place.outside", true);
-    aim(null);
+  function showPlace(which, lonLat, label) {
     places[which] = lonLat;
     labels[which] = label;
     $(which).value = labelOf(which);
@@ -35,6 +32,12 @@ export function createPlaces({ view, onFirst, onChange }) {
       pins[which].on("dragend", () => setPlace(which, pins[which].getLngLat().toArray(), { key: "map.point" }));
     }
     pins[which].setLngLat(lonLat);
+  }
+  /** label : texte tel quel (adresse), ou { key } pour un texte à traduire. */
+  function setPlace(which, lonLat, label) {
+    if (!inSwitzerland(lonLat)) return status("place.outside", true);
+    aim(null);
+    showPlace(which, lonLat, label);
     if (places.from && places.to) onChange(true);
     else {
       map.easeTo({ center: lonLat, zoom: Math.max(map.getZoom(), 16) });
@@ -98,6 +101,11 @@ export function createPlaces({ view, onFirst, onChange }) {
   return {
     get from() { return places.from; },
     get to() { return places.to; },
+    /** Départ et arrivée tels quels, pour les remettre plus tard sans relancer de calcul. */
+    save: () => ({ places: { ...places }, labels: { ...labels } }),
+    restore(saved) { for (const which of ["from", "to"]) showPlace(which, saved.places[which], saved.labels[which]); },
+    /** Verrouille les épingles pendant le suivi. */
+    lock(on) { for (const which in pins) pins[which].setDraggable(!on); },
     tap: (lonLat) => setPlace(aimed ?? (places.from ? "to" : "from"), lonLat, { key: "map.point" }),
     translate() { for (const which of ["from", "to"]) if (places[which]) $(which).value = labelOf(which); },
   };

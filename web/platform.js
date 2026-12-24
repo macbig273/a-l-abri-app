@@ -10,7 +10,7 @@ function remote(file, methods) {
   worker.onmessage = ({ data }) => {
     const { ok, ko } = waiting.get(data.id);
     waiting.delete(data.id);
-    if (data.error) ko(new Error(data.error)); else ok(data.value);
+    if (data.error) ko(Object.assign(new Error(data.error), { code: data.code })); else ok(data.value);
   };
   return Object.fromEntries(methods.map((method) => [method, (arg) => new Promise((ok, ko) => {
     waiting.set(++id, { ok, ko });
@@ -53,6 +53,7 @@ export function browserPlatform() {
     language: { load: () => read("language"), save: (v) => localStorage.setItem("language", JSON.stringify(v)) },
     shadows: { load: () => read("shadows") ?? true, save: (v) => localStorage.setItem("shadows", JSON.stringify(v)) },
     buildings: { load: () => read("buildings") ?? false, save: (v) => localStorage.setItem("buildings", JSON.stringify(v)) },
+    trip: { load: () => read("trip"), save: (v) => localStorage.setItem("trip", JSON.stringify(v)) },
     view: { load: () => read("view"), save: (v) => localStorage.setItem("view", JSON.stringify(v)) },
   };
 }

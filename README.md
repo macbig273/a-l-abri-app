@@ -26,6 +26,7 @@ Pour l'installer comme une app :
 - **Ombre ou pluie** : l'app choisit selon la météo, ou tu décides. En mode ombre, les ombres s'affichent sur la carte ; un bouton les masque pour mieux voir le trajet.
 - **Bâtiments en relief** : un bouton affiche ceux que l'app connaît, avec leur hauteur mesurée au laser.
 - **Départ ou arrivée** : partir maintenant, partir à une heure donnée, ou arriver à l'heure.
+- **Suivre le trajet** : il est verrouillé, la carte suit ta position et montre le temps et la distance qui restent. Écran éteint, la position est coupée : elle revient en quelques secondes quand tu ressors le téléphone.
 - **Corrections** : un arbre coupé, un nouveau bâtiment ou un balcon se signalent sur la carte. Elles restent sur ton appareil.
 
 ## Comment ça marche

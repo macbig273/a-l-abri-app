@@ -49,6 +49,7 @@ export function createRoutesView({ box, setData }) {
   }
 
   return {
+    get current() { return routes?.[shown]; },
     /** next : { comfort, direct, sun } ; sun : poids du soleil, 0 si on ne l'évite pas. */
     show(next) { routes = next; draw(); },
     draw,

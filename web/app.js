@@ -4,6 +4,7 @@ import { createBuildingsLayer } from "./buildings-layer.js";
 import { askConsent } from "./consent.js";
 import { $, status, translateStatus } from "./dom.js";
 import { createFixes } from "./fixes.js";
+import { createFollow } from "./follow.js";
 import { LANGUAGES, language, loadLanguage, longDate, number, pickLanguage, t } from "./i18n.js";
 import { setupInstall } from "./install.js";
 import { COLORS, EMPTY } from "./kinds.js";
@@ -19,7 +20,7 @@ import { CLEAR, fetchForecast, rainy } from "./weather.js";
 const LAYER_ZOOM = 14;
 const state = { forecast: null, when: "now", at: Date.now(), mode: "auto", shadows: null, buildings: false, run: 0 };
 const platform = browserPlatform(), waiting = createWaiting($("waiting"));
-let area, view, places, fixes, routesView, shadows, buildings;
+let area, view, places, fixes, follow, routesView, shadows, buildings;
 
 /* ---------- heure et météo ---------- */
 const HOUR = 36e5;
@@ -111,13 +112,22 @@ function drawShade() {
     ({ type: "Feature", properties: { color: COLORS[k] }, geometry: { type: "MultiLineString", coordinates } })) });
 }
 
+/** Le message le plus utile pour une erreur de calcul ou de chargement. */
+function reason({ code }) {
+  if (["TOO_FAR", "NO_STREET"].includes(code)) return `route.${code}`;
+  if (!navigator.onLine) return "route.offline";
+  return code === "STREETS_DOWN" ? "route.STREETS_DOWN" : "route.failed";
+}
+
 async function refresh(fit = false) {
   showSky();
+  if (follow.active) return; // trajet verrouillé
   if (!places.from || !places.to) return drawShade();
   await updateForecast(places.from);
   const run = ++state.run, at = moment(), arriving = state.when === "arrive", { mode, weather } = sky();
   const prefs = { sun: Number($("sun").value || (mode === "shade" ? 0.7 : 0)), glare: 3, rain: 3, extraMinutes: Number($("slack").value) };
   status("");
+  $("retry").hidden = $("follow-start").disabled = true;
   waiting.start();
   try {
     const routes = await area.route({
@@ -125,15 +135,19 @@ async function refresh(fit = false) {
       onProgress: (...step) => run === state.run && waiting.progress(...step),
     });
     if (run !== state.run) return;
-    if (!routes) return status("route.none", true);
+    if (!routes) { $("follow-start").hidden = true; return status("route.none", true); }
     const late = arriving && routes.direct.departure < Date.now() - 60000;
     status(late ? "route.late" : "", late);
     routesView.show({ ...routes, sun: prefs.sun });
+    $("follow-start").hidden = $("follow-start").disabled = false;
     drawShade();
     if (fit) view.fit([...routes.comfort.points, ...routes.direct.points].map((p) => p.lonLat));
   } catch (e) {
     console.error(e);
-    if (run === state.run) status(["TOO_FAR", "NO_STREET"].includes(e.code) ? `route.${e.code}` : "route.failed", true);
+    if (run !== state.run) return;
+    status(reason(e), true);
+    $("follow-start").hidden = true;
+    $("retry").hidden = ["TOO_FAR", "NO_STREET"].includes(e.code); // réessayer n'y changerait rien
   } finally {
     if (run === state.run) waiting.stop();
   }
@@ -151,10 +165,28 @@ $("when").addEventListener("input", () => {
   later();
 });
 $("time").addEventListener("input", () => { stopPlay(); readTime(); later(); });
+$("retry").onclick = () => refresh(true);
 $("mode").addEventListener("click", (ev) => { if (ev.target.value) { state.mode = ev.target.value; later(true); } });
 for (const id of ["shadows", "buildings"]) $(id).onclick = () => { platform[id].save(!platform[id].load()); showLayers(); };
 /** Sur téléphone, le panneau replié ne garde que le trajet choisi et laisse la place à la carte. */
 $("fold").onclick = () => $("fold").setAttribute("aria-expanded", !$("panel").classList.toggle("folded"));
+$("follow-start").onclick = () => follow.start(routesView.current, places.save());
+/** Pendant le suivi, rien ne recalcule le trajet, et la carte montre les ombres de maintenant. */
+function lockTrip(on) {
+  clearTimeout(wait);
+  stopPlay();
+  places.lock(on);
+  if (on) {
+    state.run++; // un calcul en cours ne doit pas remplacer le trajet suivi
+    waiting.stop();
+    state.planned = moment();
+    setTime(Date.now());
+    return showSky();
+  }
+  setTime(state.when === "now" ? Date.now() : state.planned);
+  if (routesView.current) { showSky(); routesView.draw(); view.fit(routesView.current.points.map((p) => p.lonLat)); }
+  else refresh(true); // suivi repris après une fermeture : le trajet est à recalculer
+}
 /** Les outils d'essai ont besoin d'une heure fixe. */
 const fixTime = () => { if (state.when === "now") state.when = $("when").value = "leave"; };
 $("day").addEventListener("input", () => { fixTime(); readTime(); later(); });
@@ -206,24 +238,26 @@ function createScreen(list) {
     area, lastView: platform.view,
     onReady() {
       routesView.draw();
+      follow.draw();
       drawShade();
       fixes.draw();
       shadows = createShadowLayer(view.map, area, 1, showLayers);
       shadows.setTime(moment());
-      buildings = createBuildingsLayer(view, area, 1);
+      buildings = createBuildingsLayer(view, area, 1, (e) => status(reason(e), true));
       showLayers();
     },
     onMove(center) {
       if (!places.from) area.setCenter(center);
       updateForecast(center).then(showSky);
     },
-    onTap: (lonLat) => { if (!fixes.active) places.tap(lonLat); },
+    onTap: (lonLat) => { if (!fixes.active && !follow.active) places.tap(lonLat); },
   });
   routesView = createRoutesView({ box: $("results"), setData: view.setData });
   places = createPlaces({
     view, onChange: refresh,
     onFirst: (lonLat) => area.prepare([lonLat], 250).then(drawShade, (e) => console.warn(e)), // on prend de l'avance
   });
+  follow = createFollow({ view, store: platform.trip, onChange: lockTrip });
   fixes = createFixes({
     view, area, list,
     onChange(next) {
@@ -253,12 +287,15 @@ try {
   showSky();
   createScreen(corrections);
   status("place.chooseBoth");
+  const resumed = follow.resume();
+  if (resumed) { places.restore(resumed); places.lock(true); }
   await updateForecast();
   refresh();
   setInterval(async () => {
     if (document.hidden) return;
     await updateForecast();
-    if (state.when === "now") { setTime(Date.now()); refresh(); }
+    if (follow.active) { setTime(Date.now()); showSky(); follow.draw(); }
+    else if (state.when === "now") { setTime(Date.now()); refresh(); }
   }, 60000);
 } catch (e) {
   console.error(e);

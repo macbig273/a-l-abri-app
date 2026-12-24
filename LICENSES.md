@@ -14,7 +14,7 @@ Tout ce que l'app utilise, même gratuit. Aucune clé d'API. Conditions relues e
 | Recherche geo.admin.ch (`api3.geo.admin.ch`) | recherche d'adresses | conditions de geo.admin.ch, à relire | © swisstopo | idem |
 | swisstopo SWISSIMAGE (`wmts.geo.admin.ch`) | photo aérienne | données ouvertes, usage commercial permis | © swisstopo | idem |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | rues, passages, contours des bâtiments | ODbL 1.0 | © les contributeurs d'OpenStreetMap, obligatoire | une base dérivée diffusée doit rester sous ODbL |
-| [Overpass API](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html) (`overpass-api.de`, secours `overpass.private.coffee`) | lire OpenStreetMap par secteur | service bénévole | celle d'OpenStreetMap | environ 10 000 requêtes et 1 Go par jour ; conditions du serveur de secours à relire |
+| Overpass : [`overpass.osm.ch`](https://overpass.osm.ch) (association OSM suisse), puis en secours [`ovp.dresel.systems`](https://ovp.dresel.systems/faq.html) et [`overpass.private.coffee`](https://overpass.private.coffee/) | lire OpenStreetMap par secteur | services bénévoles, sans garantie | celle d'OpenStreetMap | osm.ch : aucune limite publiée ; dresel.systems : 4 requêtes à la fois par adresse IP, requêtes journalisées 14 jours, prévenir avant un usage important ; private.coffee : prévenir au-delà de 10 requêtes par seconde |
 | [AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) (Mapzen/Tilezen) | montagnes lointaines | plusieurs sources libres | à reprendre de la page liée, obligatoire | - |
 | [Open-Meteo](https://open-meteo.com/en/terms) (modèles ICON de MétéoSuisse) | pluie, vent, soleil | données CC BY 4.0 | Open-Meteo et MétéoSuisse | **API gratuite réservée au non commercial**, moins de 10 000 appels par jour |
 | [OpenFreeMap](https://openfreemap.org/) | fond de carte | usage commercial permis | OpenFreeMap © OpenMapTiles, données OpenStreetMap | pas de limite de vues |
@@ -39,5 +39,5 @@ La lecture des GeoTIFF, la projection suisse, la position du soleil et le routag
 ## À régler avant une sortie publique
 
 - **Open-Meteo** : si l'app rapporte de l'argent (vente, publicité, abonnement), il faut leur offre payante ou une autre source météo.
-- **Overpass** : serveur bénévole, à ne pas charger avec beaucoup d'utilisateurs. Il faudra une autre source pour les rues.
+- **Overpass** : serveurs bénévoles. Avant un usage important, prévenir ceux qui les tiennent (ticket 008).
 - **Attributions** : la carte affiche l'essentiel et renvoie ici. Le texte complet d'AWS Terrain Tiles reste à ajouter.

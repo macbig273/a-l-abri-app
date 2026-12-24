@@ -20,7 +20,7 @@ const source = createSwissSource({
   range: async (url, a, b) => (await get(url, { headers: { Range: `bytes=${a}-${b - 1}` } })).arrayBuffer(),
   json: async (url) => (await get(url)).json(),
   post: async (url, query) => {
-    const r = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(45000) });
+    const r = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(30000) });
     if (!r.ok) throw new Error(`${r.status} ${url}`);
     return r.json();
   },
@@ -40,6 +40,6 @@ onmessage = async ({ data: { id, method, arg } }) => {
     const value = await source[method](arg);
     postMessage({ id, value }, value instanceof ArrayBuffer ? [value] : []);
   } catch (e) {
-    postMessage({ id, error: e.message });
+    postMessage({ id, error: e.message, code: e.code });
   }
 };

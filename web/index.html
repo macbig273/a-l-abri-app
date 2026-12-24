@@ -54,6 +54,12 @@
     <button type="button" id="fix-main" class="primary"></button>
     <button type="button" id="fix-cancel" data-i18n="fix.cancel"></button>
   </section>
+  <section id="follow" data-i18n-aria-label="follow.title" hidden>
+    <div class="line"><strong id="follow-left"></strong><span id="follow-eta"></span></div>
+    <progress id="follow-bar" max="1" data-i18n-aria-label="follow.title"></progress>
+    <p id="follow-text" role="status"></p>
+    <div class="line"><button type="button" id="follow-stop" data-i18n="follow.stop"></button><button type="button" id="follow-centre" class="primary" data-i18n="follow.centre" hidden></button></div>
+  </section>
   <div id="main">
   <form id="places" autocomplete="off">
     <div class="field">
@@ -92,7 +98,9 @@
   <p id="zoom-hint" class="fine" hidden data-i18n="shadows.zoom"></p>
 
   <p id="status" role="status"></p>
+  <button type="button" id="retry" data-i18n="route.retry" hidden></button>
   <section id="results" data-i18n-aria-label="route.title" hidden></section>
+  <button type="button" id="follow-start" class="primary" data-i18n="follow.start" hidden></button>
 
   <details>
     <summary data-i18n="settings.title"></summary>

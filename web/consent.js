@@ -1,11 +1,11 @@
 // Accord avant tout appel à un service externe. Sans lui, l'app ne contacte que son propre site.
 import { LANGUAGES, language, loadLanguage, t } from "./i18n.js";
 
-const VERSION = 1; // à augmenter si un service s'ajoute : l'accord est alors redemandé
+const VERSION = 2; // à augmenter si un service s'ajoute : l'accord est alors redemandé
 /** Nom affiché, texte, et serveurs contactés : tests/consent.test.js vérifie qu'aucun ne manque. */
 export const SERVICES = [
   ["OpenFreeMap", "consent.map", ["tiles.openfreemap.org"]],
-  ["OpenStreetMap (Overpass)", "consent.streets", ["overpass.osm.ch", "overpass-api.de"]],
+  ["OpenStreetMap (Overpass)", "consent.streets", ["overpass.osm.ch", "ovp.dresel.systems", "overpass.private.coffee"]],
   ["swisstopo (geo.admin.ch)", "consent.terrain", ["data.geo.admin.ch", "wmts.geo.admin.ch", "api3.geo.admin.ch"]],
   ["AWS Terrain Tiles", "consent.mountains", ["s3.amazonaws.com"]],
   ["Open-Meteo", "consent.weather", ["api.open-meteo.com"]],
@@ -15,10 +15,12 @@ export const SERVICES = [
 export function askConsent(dialog, store, saveLanguage) {
   if (store.load() === VERSION) return Promise.resolve();
   const $ = (name) => dialog.querySelector(`[data-consent="${name}"]`);
-  const draw = () => $("services").replaceChildren(...SERVICES.map(([name, key]) => {
-    const li = document.createElement("li"), b = document.createElement("b");
+  const draw = () => $("services").replaceChildren(...SERVICES.map(([name, key, hosts]) => {
+    const li = document.createElement("li"), b = document.createElement("b"), small = document.createElement("span");
     b.textContent = name;
-    li.append(b, t(key));
+    small.className = "fine";
+    small.textContent = ` (${hosts.join(", ")})`;
+    li.append(b, t(key), small);
     return li;
   }));
   $("lang").replaceChildren(...Object.entries(LANGUAGES).map(([k, name]) => new Option(name, k)));

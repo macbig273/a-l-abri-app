@@ -1,9 +1,8 @@
 // Rues et bâtiments OpenStreetMap, par carrés de 1 km (LV95), via Overpass.
+import { createFallback } from "../fallback.js";
 import { toLV95, toLonLat } from "../projection.js";
 import { memo } from "./memo.js";
 
-// Serveur de l'association OSM suisse d'abord, serveur mondial en secours.
-const SERVERS = ["https://overpass.osm.ch/api/interpreter", "https://overpass-api.de/api/interpreter"];
 const KEEP = ["highway", "footway", "foot", "access", "covered", "tunnel", "bridge", "sidewalk", "sidewalk:left", "sidewalk:right", "sidewalk:both"];
 
 export const cellOf = (e, n) => `${Math.floor(e / 1000)}-${Math.floor(n / 1000)}`;
@@ -77,26 +76,29 @@ export function boxes(ids) {
 /** Les serveurs n'étant pas compressés, on laisse de côté tout ce qui ne sert pas (étiquettes des bâtiments, surtout). */
 const queryFor = (ids) => {
   const b = boxes(ids), all = (f) => b.map((x) => `${f}(${x});`).join("");
-  return `[out:json][timeout:40];(${all('way["highway"]')})->.h;(${all('way["building"]["building"!="no"]')}${all('relation["building"]["building"!="no"]')})->.b;`
+  return `[out:json][timeout:25];(${all('way["highway"]')})->.h;(${all('way["building"]["building"!="no"]')}${all('relation["building"]["building"!="no"]')})->.b;`
     + '.h out body;node(w.h)["highway"~"^(crossing|traffic_signals)$"];out body;.b out skel;(.b;)->.r;rel.r;way(r)->.m;.m out skel;(node(w.h);node(w.b);node(w.m););out skel qt;';
 };
 
-async function fetchSome(ids, post) {
-  let error;
-  for (let k = 0; k < 4; k++) {
-    try {
-      const r = await post(SERVERS[k % 2], queryFor(ids));
-      if (r.remark?.includes("error")) throw new Error(r.remark);
-      return splitCells(r.elements, ids);
-    } catch (e) { error = e; await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); }
-  }
-  throw new Error("OpenStreetMap ne répond pas", { cause: error });
-}
+/** Une source de rues : (ids, post) => Map(carré -> { ways, buildings, marked }). Celle-ci interroge un serveur Overpass. */
+const overpass = (url) => async (ids, post) => {
+  const r = await post(url, queryFor(ids));
+  if (r.remark?.includes("error")) throw new Error(`${url} : ${r.remark}`);
+  return splitCells(r.elements, ids);
+};
+
+// Par ordre de préférence. Une source ajoutée ou retirée ici l'est aussi dans web/consent.js et LICENSES.md.
+// Choisir des serveurs qui acceptent les apps : overpass-api.de le déconseille.
+const SOURCES = [
+  overpass("https://overpass.osm.ch/api/interpreter"), // association OSM suisse
+  overpass("https://ovp.dresel.systems/api/interpreter"),
+  overpass("https://overpass.private.coffee/api/interpreter"),
+];
 
 /** Par paquets, l'un après l'autre : ces serveurs sont bénévoles et limitent les requêtes simultanées. */
-export async function fetchCells(ids, post) {
+async function fetchCells(ids, fetchSome) {
   const out = new Map(), sorted = [...ids].sort();
-  for (let i = 0; i < sorted.length; i += 9) for (const [k, v] of await fetchSome(sorted.slice(i, i + 9), post)) out.set(k, v);
+  for (let i = 0; i < sorted.length; i += 9) for (const [k, v] of await fetchSome(sorted.slice(i, i + 9))) out.set(k, v);
   return out;
 }
 
@@ -105,6 +107,7 @@ export async function fetchCells(ids, post) {
  * io : { post, store } (voir source.js)
  */
 export function createStreets(io, version) {
+  const read = createFallback(SOURCES, { code: "STREETS_DOWN" });
   let queue = null;
   return memo(async (id) => {
     const saved = await io.store.get(`osm/${version}/${id}`);
@@ -112,7 +115,7 @@ export function createStreets(io, version) {
     queue ??= { ids: [], result: new Promise((ok) => setTimeout(ok, 50)).then(() => {
       const { ids } = queue;
       queue = null;
-      return fetchCells(ids, io.post);
+      return fetchCells(ids, (some) => read(some, io.post));
     }) };
     queue.ids.push(id);
     const data = (await queue.result).get(id);

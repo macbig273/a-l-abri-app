@@ -51,6 +51,16 @@ input[type=time] { font: inherit; font-weight: 600; color: inherit; padding: 7px
 #mode { display: grid; grid-template-columns: repeat(3, 1fr); margin: 6px 0; padding: 3px; gap: 3px; border-radius: 9px; background: var(--wash); }
 #mode button { color: var(--ink); padding: 8px 4px; line-height: 1.2; }
 #mode button[aria-pressed=true] { background: var(--shelter); color: #fff; }
+#follow { padding-top: 12px; }
+#follow-left { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+#follow-eta { color: var(--soft); }
+#follow-bar { width: 100%; height: 8px; accent-color: var(--shelter); }
+#follow-text { margin: 6px 0; color: var(--soft); }
+#follow-text:empty { display: none; }
+#follow-stop { border: 1px solid var(--line); padding: 10px 16px; }
+/* Toujours visibles en bas du panneau, sans avoir à défiler. */
+#follow-start, #retry { position: sticky; bottom: 0; z-index: 3; width: 100%; min-height: 46px; margin-bottom: 12px; box-shadow: 0 0 0 8px var(--paper), 0 24px 0 8px var(--paper); }
+#retry { border: 1px solid var(--shelter); background: var(--paper); }
 #lab { margin: 12px 0; border: 1px dashed var(--line); border-radius: 8px; }
 #sky { margin: 2px 0 8px; color: var(--soft); font-size: .92rem; }
 summary { padding: 10px 0; cursor: pointer; border-top: 1px solid var(--line); }
@@ -79,10 +89,13 @@ details > button { display: block; padding-left: 0; text-align: left; }
 #waiting progress { width: 100%; height: 8px; accent-color: var(--shelter); }
 .fine { font-size: .85rem; color: var(--soft); }
 .pin { width: 20px; height: 20px; border-radius: 50%; border: 4px solid var(--shelter); background: #fff; box-shadow: 0 1px 5px rgb(0 0 0 / .4); cursor: grab; }
+.pin.me { border-color: #fff; background: #2b7de9; box-shadow: 0 0 0 6px rgb(43 125 233 / .25), 0 1px 5px rgb(0 0 0 / .4); cursor: default; }
 .pin.to { background: var(--shelter); border-color: #fff; }
 @media (max-width: 759.98px) {
+  #panel.following { height: auto; }
+  .following #fold { display: none; }
   #panel.folded { height: auto; max-height: 48vh; }
-  .folded #main > :not(#status, #results), .folded .route[aria-pressed=false], .folded .legend { display: none; }
+  .folded #main > :not(#status, #retry, #results, #follow-start), .folded .route[aria-pressed=false], .folded .legend { display: none; }
 }
 @media (min-width: 760px) {
   #fold { display: none; }

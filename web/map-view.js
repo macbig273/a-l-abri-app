@@ -69,6 +69,6 @@ export function createMapView({ area, lastView, onReady, onMove, onTap }) {
       for (const p of points) b.extend(p);
       map.fitBounds(b, { padding: 50, maxZoom: 17 });
     },
-    addPin: (el, lonLat) => new maplibregl.Marker({ element: el, draggable: true }).setLngLat(lonLat).addTo(map),
+    addPin: (el, lonLat, draggable = true) => new maplibregl.Marker({ element: el, draggable }).setLngLat(lonLat).addTo(map),
   };
 }
