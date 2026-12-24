@@ -84,9 +84,12 @@ function showSky() {
   const text = parts.join(", ");
   $("sky").textContent = `${text[0].toLocaleUpperCase()}${text.slice(1)}.`;
 }
-/** Les ombres du soleil suivent le mode : inutiles contre la pluie, et la nuit elles noirciraient toute la carte. */
+/** Les ombres du soleil suivent le mode : inutiles contre la pluie, et la nuit elles noirciraient toute la carte.
+    Le bouton sur la carte les masque pour mieux voir le trajet ; le calcul, lui, ne change pas. */
 function showShadows() {
-  const on = sky().mode === "shade" && area.sun(moment()).elevation > 0;
+  const useful = sky().mode === "shade" && area.sun(moment()).elevation > 0, wanted = platform.shadows.load(), on = useful && wanted;
+  $("shadows").hidden = !useful;
+  $("shadows").setAttribute("aria-pressed", wanted);
   $("zoom-hint").hidden = !on || !view || view.map.getZoom() >= SHADOW_ZOOM;
   if (shadows && on !== state.shadows) shadows.setVisible(state.shadows = on);
 }
@@ -145,6 +148,7 @@ $("when").addEventListener("input", () => {
 });
 $("time").addEventListener("input", () => { stopPlay(); readTime(); later(); });
 $("mode").addEventListener("click", (ev) => { if (ev.target.value) { state.mode = ev.target.value; later(true); } });
+$("shadows").onclick = () => { platform.shadows.save(!platform.shadows.load()); showShadows(); };
 /** Les outils d'essai ont besoin d'une heure fixe. */
 const fixTime = () => { if (state.when === "now") state.when = $("when").value = "leave"; };
 $("day").addEventListener("input", () => { fixTime(); readTime(); later(); });

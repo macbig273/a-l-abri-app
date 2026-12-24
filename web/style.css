@@ -60,6 +60,8 @@ details > button { display: block; padding-left: 0; text-align: left; }
 #dial i { position: absolute; inset: 0; transform: rotate(var(--az)); }
 #dial i::before { content: ""; position: absolute; top: 3px; left: 50%; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: var(--sun); }
 #dial.night i { display: none; }
+#shadows { position: absolute; top: 86px; left: 22px; box-shadow: 0 1px 6px rgb(27 42 48 / .25); }
+#shadows[aria-pressed=false] { background: rgb(255 255 255 / .92); }
 #consent { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; border: 0; border-radius: 12px; padding: 18px 20px; color: var(--ink); }
 #consent::backdrop { background: rgb(27 42 48 / .55); }
 #consent > select { float: right; margin: 0 0 8px 12px; }
@@ -76,6 +78,7 @@ details > button { display: block; padding-left: 0; text-align: left; }
 @media (min-width: 760px) {
   #map { inset: 0 0 0 380px; }
   #dial { left: 392px; }
+  #shadows { left: 402px; }
   #waiting { top: 50%; left: calc(50% + 190px); }
   #panel { inset: 0 auto 0 0; width: 380px; height: auto; border-radius: 0; box-shadow: 1px 0 0 var(--line); padding: 18px 20px; }
 }

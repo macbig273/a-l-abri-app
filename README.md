@@ -23,7 +23,7 @@ Pour l'installer comme une app :
 - **Deux itinéraires** : le plus direct et le plus confortable, avec les minutes de soleil de face et de pluie.
 - **Le bon moment** : chaque point du trajet est évalué à l'heure où tu y passes. Le soleil de face pèse bien plus lourd que le soleil dans le dos.
 - **Temps en rab** : tu dis combien de minutes de marche en plus tu acceptes pour être mieux.
-- **Ombre ou pluie** : l'app choisit selon la météo, ou tu décides. En mode ombre, les ombres s'affichent sur la carte.
+- **Ombre ou pluie** : l'app choisit selon la météo, ou tu décides. En mode ombre, les ombres s'affichent sur la carte ; un bouton les masque pour mieux voir le trajet.
 - **Départ ou arrivée** : partir maintenant, partir à une heure donnée, ou arriver à l'heure.
 - **Corrections** : un arbre coupé, un nouveau bâtiment ou un balcon se signalent sur la carte. Elles restent sur ton appareil.
 
