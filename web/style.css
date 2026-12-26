@@ -59,7 +59,9 @@ input[type=time] { font: inherit; font-weight: 600; color: inherit; padding: 7px
 #follow-text:empty { display: none; }
 #follow-stop { border: 1px solid var(--line); padding: 10px 16px; }
 /* Toujours visibles en bas du panneau, sans avoir à défiler. */
-#follow-start, #retry { position: sticky; bottom: 0; z-index: 3; width: 100%; min-height: 46px; margin-bottom: 12px; box-shadow: 0 0 0 8px var(--paper), 0 24px 0 8px var(--paper); }
+#go, #retry { position: sticky; bottom: 0; z-index: 3; width: 100%; min-height: 46px; margin-bottom: 12px; box-shadow: 0 0 0 8px var(--paper), 0 24px 0 8px var(--paper); }
+#go { display: flex; gap: 8px; background: var(--paper); }
+#follow-start { flex: 1; }
 #retry { border: 1px solid var(--shelter); background: var(--paper); }
 #lab { margin: 12px 0; border: 1px dashed var(--line); border-radius: 8px; }
 #sky { margin: 2px 0 8px; color: var(--soft); font-size: .92rem; }
@@ -95,7 +97,7 @@ details > button { display: block; padding-left: 0; text-align: left; }
   #panel.following { height: auto; }
   .following #fold { display: none; }
   #panel.folded { height: auto; max-height: 48vh; }
-  .folded #main > :not(#status, #retry, #results, #follow-start), .folded .route[aria-pressed=false], .folded .legend { display: none; }
+  .folded #main > :not(#status, #retry, #results, #go), .folded .route[aria-pressed=false], .folded .legend { display: none; }
 }
 @media (min-width: 760px) {
   #fold { display: none; }

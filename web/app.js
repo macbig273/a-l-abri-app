@@ -8,6 +8,7 @@ import { createFollow } from "./follow.js";
 import { LANGUAGES, language, loadLanguage, longDate, number, pickLanguage, t } from "./i18n.js";
 import { setupInstall } from "./install.js";
 import { COLORS, EMPTY } from "./kinds.js";
+import { readLink, writeLink } from "./link.js";
 import { createMapView } from "./map-view.js";
 import { readSky, wet } from "./mode.js";
 import { createPlaces } from "./places.js";
@@ -135,18 +136,18 @@ async function refresh(fit = false) {
       onProgress: (...step) => run === state.run && waiting.progress(...step),
     });
     if (run !== state.run) return;
-    if (!routes) { $("follow-start").hidden = true; return status("route.none", true); }
+    if (!routes) { $("go").hidden = true; return status("route.none", true); }
     const late = arriving && routes.direct.departure < Date.now() - 60000;
     status(late ? "route.late" : "", late);
     routesView.show({ ...routes, sun: prefs.sun });
-    $("follow-start").hidden = $("follow-start").disabled = false;
+    $("go").hidden = $("follow-start").disabled = false;
     drawShade();
     if (fit) view.fit([...routes.comfort.points, ...routes.direct.points].map((p) => p.lonLat));
   } catch (e) {
     console.error(e);
     if (run !== state.run) return;
     status(reason(e), true);
-    $("follow-start").hidden = true;
+    $("go").hidden = true;
     $("retry").hidden = ["TOO_FAR", "NO_STREET"].includes(e.code); // réessayer n'y changerait rien
   } finally {
     if (run === state.run) waiting.stop();
@@ -171,6 +172,33 @@ for (const id of ["shadows", "buildings"]) $(id).onclick = () => { platform[id].
 /** Sur téléphone, le panneau replié ne garde que le trajet choisi et laisse la place à la carte. */
 $("fold").onclick = () => $("fold").setAttribute("aria-expanded", !$("panel").classList.toggle("folded"));
 $("follow-start").onclick = () => follow.start(routesView.current, places.save());
+/** Partage du téléphone s'il existe, sinon copie du lien. */
+$("share").onclick = async () => {
+  const { origin, pathname } = location;
+  const url = origin + pathname + writeLink({ ...places.save(), when: state.when, time: $("time").value, slack: $("slack").value, mode: state.mode });
+  try {
+    if (navigator.share) return await navigator.share({ title: document.title, url });
+    await navigator.clipboard.writeText(url);
+    status("share.copied");
+  } catch (e) { if (e.name !== "AbortError") status("share.failed", true); } // AbortError : partage annulé
+};
+/** Remplit l'écran avec le trajet du lien ouvert, s'il y en a un. Le calcul reste à lancer. */
+function openLink() {
+  if (!location.hash) return false;
+  const link = readLink(location.hash);
+  history.replaceState(null, "", location.pathname + location.search); // l'adresse ne suivrait pas les changements faits ensuite
+  if (!link) { status("share.bad", true); return false; }
+  stopPlay();
+  state.when = $("when").value = link.when;
+  $("day").value = 0;
+  setTime(Date.now());
+  if (link.time) { $("time").value = link.time; readTime(); }
+  $("slack").value = link.slack;
+  state.mode = link.mode;
+  places.restore(link);
+  return true;
+}
+addEventListener("hashchange", () => { if (follow && !follow.active && openLink()) refresh(true); });
 /** Pendant le suivi, rien ne recalcule le trajet, et la carte montre les ombres de maintenant. */
 function lockTrip(on) {
   clearTimeout(wait);
@@ -183,6 +211,7 @@ function lockTrip(on) {
     setTime(Date.now());
     return showSky();
   }
+  if (openLink()) return refresh(true); // lien ouvert pendant le suivi
   setTime(state.when === "now" ? Date.now() : state.planned);
   if (routesView.current) { showSky(); routesView.draw(); view.fit(routesView.current.points.map((p) => p.lonLat)); }
   else refresh(true); // suivi repris après une fermeture : le trajet est à recalculer
@@ -289,8 +318,9 @@ try {
   status("place.chooseBoth");
   const resumed = follow.resume();
   if (resumed) { places.restore(resumed); places.lock(true); }
+  const linked = !resumed && openLink();
   await updateForecast();
-  refresh();
+  refresh(linked);
   setInterval(async () => {
     if (document.hidden) return;
     await updateForecast();

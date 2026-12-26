@@ -27,6 +27,7 @@ Pour l'installer comme une app :
 - **Bâtiments en relief** : un bouton affiche ceux que l'app connaît, avec leur hauteur mesurée au laser.
 - **Départ ou arrivée** : partir maintenant, partir à une heure donnée, ou arriver à l'heure.
 - **Suivre le trajet** : il est verrouillé, la carte suit ta position et montre le temps et la distance qui restent. Écran éteint, la position est coupée : elle revient en quelques secondes quand tu ressors le téléphone.
+- **Partager un trajet** : le lien contient le départ, l'arrivée, l'heure, le temps en rab et le mode. Celui qui l'ouvre voit le trajet calculé chez lui.
 - **Corrections** : un arbre coupé, un nouveau bâtiment ou un balcon se signalent sur la carte. Elles restent sur ton appareil.
 
 ## Comment ça marche
@@ -45,7 +46,7 @@ Le premier trajet dans un quartier prend souvent de 15 secondes à une minute, p
 
 ## Vie privée
 
-Au premier lancement, l'app demande ton accord avant de contacter le moindre service externe. Il se retire dans les réglages. Les itinéraires sont calculés sur l'appareil, sans compte ni suivi. La recherche d'adresse passe par swisstopo. La météo, le relief, les rues et le fond de carte sont demandés à leurs services pour le secteur affiché : ils voient donc à peu près quel quartier t'intéresse.
+Au premier lancement, l'app demande ton accord avant de contacter le moindre service externe. Il se retire dans les réglages. Les itinéraires sont calculés sur l'appareil, sans compte ni suivi. La recherche d'adresse passe par swisstopo. La météo, le relief, les rues et le fond de carte sont demandés à leurs services pour le secteur affiché : ils voient donc à peu près quel quartier t'intéresse. Un lien partagé contient les lieux exacts, visibles pour qui le reçoit ; ils sont placés après le `#`, que le navigateur n'envoie pas au site.
 
 ## Lancer chez soi
 
