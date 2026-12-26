@@ -64,6 +64,7 @@ input[type=time] { font: inherit; font-weight: 600; color: inherit; padding: 7px
 #follow-start { flex: 1; }
 #retry { border: 1px solid var(--shelter); background: var(--paper); }
 #lab { margin: 12px 0; border: 1px dashed var(--line); border-radius: 8px; }
+#measures-text { width: 100%; font: 12px/1.4 ui-monospace, Consolas, monospace; }
 #sky { margin: 2px 0 8px; color: var(--soft); font-size: .92rem; }
 summary { padding: 10px 0; cursor: pointer; border-top: 1px solid var(--line); }
 h2 { font-size: 1.1rem; margin: 4px 0 6px; }

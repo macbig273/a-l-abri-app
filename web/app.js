@@ -10,6 +10,7 @@ import { setupInstall } from "./install.js";
 import { COLORS, EMPTY } from "./kinds.js";
 import { readLink, writeLink } from "./link.js";
 import { createMapView } from "./map-view.js";
+import { createMeasures } from "./measures.js";
 import { readSky, wet } from "./mode.js";
 import { createPlaces } from "./places.js";
 import { browserPlatform, threads } from "./platform.js";
@@ -26,7 +27,11 @@ let area, view, places, fixes, follow, routesView, shadows, buildings;
 /* ---------- heure et météo ---------- */
 const HOUR = 36e5;
 // Outils d'essai (date, météo simulée, exposition des rues) : ouvrir la page avec ?essais
-const lab = new URLSearchParams(location.search).has("essais");
+const asked = new URLSearchParams(location.search), lab = asked.has("essais");
+/** Le trajet entré, à mettre au bout de l'adresse (link.js). */
+const tripLink = () => writeLink({ ...places.save(), when: state.when, time: $("time").value, slack: $("slack").value, mode: state.mode });
+const measures = asked.has("mesures")
+  ? createMeasures(platform, { threads, again() { history.replaceState(null, "", tripLink()); location.reload(); } }) : null;
 
 /** Instant choisi : départ, ou arrivée si le choix « Arriver à » est actif. */
 const moment = () => state.at;
@@ -130,10 +135,15 @@ async function refresh(fit = false) {
   status("");
   $("retry").hidden = $("follow-start").disabled = true;
   waiting.start();
+  measures?.start();
   try {
     const routes = await area.route({
       from: places.from, to: places.to, [arriving ? "arrival" : "departure"]: at, weather, prefs,
-      onProgress: (...step) => run === state.run && waiting.progress(...step),
+      onProgress(...step) {
+        if (run !== state.run) return;
+        waiting.progress(...step);
+        measures?.progress(...step);
+      },
     });
     if (run !== state.run) return;
     if (!routes) { $("go").hidden = true; return status("route.none", true); }
@@ -141,12 +151,14 @@ async function refresh(fit = false) {
     status(late ? "route.late" : "", late);
     routesView.show({ ...routes, sun: prefs.sun });
     $("go").hidden = $("follow-start").disabled = false;
+    measures?.end({ length: Math.round(routes.comfort.length) });
     drawShade();
     if (fit) view.fit([...routes.comfort.points, ...routes.direct.points].map((p) => p.lonLat));
   } catch (e) {
     console.error(e);
     if (run !== state.run) return;
     status(reason(e), true);
+    measures?.end({ error: e.code ?? e.message });
     $("go").hidden = true;
     $("retry").hidden = ["TOO_FAR", "NO_STREET"].includes(e.code); // réessayer n'y changerait rien
   } finally {
@@ -175,7 +187,7 @@ $("follow-start").onclick = () => follow.start(routesView.current, places.save()
 /** Partage du téléphone s'il existe, sinon copie du lien. */
 $("share").onclick = async () => {
   const { origin, pathname } = location;
-  const url = origin + pathname + writeLink({ ...places.save(), when: state.when, time: $("time").value, slack: $("slack").value, mode: state.mode });
+  const url = origin + pathname + tripLink();
   try {
     if (navigator.share) return await navigator.share({ title: document.title, url });
     await navigator.clipboard.writeText(url);
